@@ -1,0 +1,60 @@
+Answers:
+
+(1). There are 8 types of tigers in the taxonomy table.
+Query: SELECT COUNT(distinct species) FROM taxonomy WHERE species LIKE "%panthera%tigris%" OR "%tigris%panthera%";
+
+Query for ncbi_id of Sumatran Tiger: 
+
+SELECT ncbi_id FROM taxonomy WHERE species = "Panthera tigris sumatrae (Sumatran tiger)";
+
+ncbi_id of Sumatran Tiger: 9695
+
+(2). Columns (keys): 
+
+  i. rfam_acc (tables 'family' and 'clan_membership')
+  ii. rfam_acc (tables 'family' and 'full_region')
+  iii. clan_acc (tables 'clan_membership' and 'clan')
+  iv. rfamseq_acc (tables 'rfamseq' and 'full_region')
+  v. ncbi_id (tables 'rfamseq' and 'taxonomy') 
+
+(3). 'Oryza granulata' has the longest DNA sequence. Length is 80745213. 
+
+Query: 
+
+SELECT 
+    t.species,
+    MAX(r.length) AS max_length
+FROM 
+    rfamseq r
+JOIN 
+    taxonomy t ON r.ncbi_id = t.ncbi_id
+WHERE 
+    t.species LIKE '%Oryza%'
+GROUP BY
+    t.species
+ORDER BY 
+    max_length DESC
+LIMIT 1;
+
+(4). Query: 
+SELECT 
+    f.rfam_acc,
+    f.family_id AS family_name,
+    MAX(r.length) AS max_length
+FROM 
+    family f
+JOIN 
+    full_region fr ON f.rfam_acc = fr.rfam_acc
+JOIN 
+    rfamseq r ON fr.rfamseq_acc = r.rfamseq_acc
+GROUP BY 
+    f.rfam_acc, f.family_id
+HAVING 
+    MAX(r.length) > 1000000
+ORDER BY 
+    max_length DESC
+LIMIT 15 OFFSET 120;
+
+
+
+
